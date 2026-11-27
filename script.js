@@ -1668,10 +1668,12 @@ const profileViewerFunctions = {
         html += this.addRescheduledBadge(detention);
         html += this.addFridayBadge(detention);
         html += this.addAbsenceBadges(detention, profile);
+        html += this.addPresentBadge(detention, profile)
         html += this.addLateBadges(detention, profile);
         
         element.innerHTML = html;
         if(element.innerHTML.includes("Absent")) element.style.backgroundColor = "#eba2a2";
+        if(element.innerHTML.includes("Present")) element.style.backgroundColor = "#a2bceb";
         return element;
     },
     addTeacherBadge: function(detention) {
@@ -1686,6 +1688,20 @@ const profileViewerFunctions = {
         if(detention.date && new Date(detention.date).getDay() == 5) return " - <b style='color: red'>Friday</b> ";
         return "";
     },
+    addPresentBadge: function(detention, profile) {
+        if(detention.date) {
+            if(!profile.detentionsMissed.includes(detention.date) && !profile.detentionsLate.includes(detention.date)) {
+                if((new Date(detention.date) < new Date(App.getCentralDate())) || (new Date(detention.date) == new Date(App.getCentralDate))) return " - <b style='color: #3e4ca3'>Present</b> ";
+            }
+        }
+        else {
+            if(!profile.detentionsMissed.includes(detention.dateOne) && !profile.detentionsMissed.includes(detention.dateTwo) && !profile.detentionsLate.includes(detention.dateOne) && !profile.detentionsLate.includes(detention.dateTwo)) {
+                if((new Date(detention.dateTwo) < new Date(App.getCentralDate())) || (new Date(detention.dateTwo) == new Date(App.getCentralDate))) return " - <b style='color: #3e4ca3'>Present</b> ";
+            }
+        }
+        return "";
+    },
+    //Added present badges to clarify if a student had served a detention assignment.
     addAbsenceBadges: function(detention, profile) {
         if(detention.date) return profile.detentionsMissed.includes(detention.date) ? " - <b style='color: red'>Absent</b> " : "";
         const missedDayOne = profile.detentionsMissed.includes(detention.dateOne);
@@ -1826,7 +1842,7 @@ const attendanceFunctions = {
     */
     loadAttendance: function() {
         const formattedDate = App.getCentralDate();
-        attendancescreen_dateLabel = `Detention on ${formattedDate} (${new Date(formattedDate).toLocaleDateString("en-US", { weekday: "long"})})`;
+        attendancescreen_dateLabel.innerText = `Detention on ${formattedDate} (${new Date(formattedDate).toLocaleDateString("en-US", { weekday: "long"})})`;
         document.getElementById("attendancescreen_studentList").innerHTML = "";
 
         let presentDetentions = App.detentions.filter((detention) => {
